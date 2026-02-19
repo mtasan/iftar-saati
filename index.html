@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İftar Saati</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.25rem;
+            background: linear-gradient(to right, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #aaa;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .city-select {
+            margin-bottom: 2rem;
+        }
+
+        .city-select select {
+            padding: 0.75rem 2rem 0.75rem 1rem;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L1 4h14z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+        }
+
+        .city-select select option {
+            background: #24243e;
+            color: #fff;
+        }
+
+        .countdown-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 2.5rem 3rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            min-width: 340px;
+        }
+
+        .countdown-label {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 0.5rem;
+        }
+
+        .countdown-time {
+            font-size: 4rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .iftar-info {
+            font-size: 1.1rem;
+            color: #bbb;
+            margin-top: 0.75rem;
+        }
+
+        .iftar-info strong {
+            color: #ffd200;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .status-badge.waiting {
+            background: rgba(247, 151, 30, 0.2);
+            color: #ffd200;
+            border: 1px solid rgba(247, 151, 30, 0.3);
+        }
+
+        .status-badge.iftar {
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .times-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            max-width: 700px;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .time-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .time-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 210, 0, 0.3);
+        }
+
+        .time-card.active {
+            border-color: rgba(247, 151, 30, 0.5);
+            background: rgba(247, 151, 30, 0.1);
+        }
+
+        .time-card .label {
+            font-size: 0.85rem;
+            color: #999;
+            margin-bottom: 0.4rem;
+        }
+
+        .time-card .value {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .moon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .date-info {
+            color: #999;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer {
+            margin-top: auto;
+            color: #555;
+            font-size: 0.8rem;
+            text-align: center;
+            padding-top: 2rem;
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.8rem; }
+            .countdown-time { font-size: 2.8rem; }
+            .countdown-card { padding: 1.5rem; min-width: auto; width: 100%; }
+            .times-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="moon">🌙</div>
+    <h1>İftar Saati</h1>
+    <p class="subtitle">Ramazan 2025 / 1446</p>
+    <p class="date-info" id="dateInfo"></p>
+
+    <div class="city-select">
+        <select id="citySelect"></select>
+    </div>
+
+    <div class="countdown-card">
+        <div class="status-badge waiting" id="statusBadge">İftara kalan süre</div>
+        <div class="countdown-label" id="countdownLabel">İftara Kalan Süre</div>
+        <div class="countdown-time" id="countdownTime">--:--:--</div>
+        <div class="iftar-info" id="iftarInfo"></div>
+    </div>
+
+    <div class="times-grid" id="timesGrid"></div>
+
+    <div class="footer">
+        Vakitler tahminidir. Diyanet İşleri Başkanlığı verilerinden derlenmiştir.<br>
+        Lütfen resmi kaynakları da kontrol ediniz.
+    </div>
+
+    <script>
+        // 2025 Ramazan iftar/imsak verileri (yaklaşık saatler, Türkiye şehirleri)
+        // Ramazan 2025: 1 Mart - 29 Mart (tahmini)
+        const prayerData = {
+            "İstanbul":   { imsak: "05:42", gunes: "07:08", ogle: "12:56", ikindi: "16:02", aksam: "18:32", yatsi: "19:52" },
+            "Ankara":     { imsak: "05:28", gunes: "06:54", ogle: "12:40", ikindi: "15:50", aksam: "18:16", yatsi: "19:36" },
+            "İzmir":      { imsak: "05:48", gunes: "07:12", ogle: "13:02", ikindi: "16:12", aksam: "18:40", yatsi: "19:58" },
+            "Bursa":      { imsak: "05:42", gunes: "07:08", ogle: "12:54", ikindi: "16:02", aksam: "18:30", yatsi: "19:50" },
+            "Antalya":    { imsak: "05:38", gunes: "07:00", ogle: "12:52", ikindi: "16:08", aksam: "18:34", yatsi: "19:50" },
+            "Adana":      { imsak: "05:22", gunes: "06:44", ogle: "12:36", ikindi: "15:50", aksam: "18:16", yatsi: "19:32" },
+            "Konya":      { imsak: "05:30", gunes: "06:54", ogle: "12:44", ikindi: "15:56", aksam: "18:22", yatsi: "19:40" },
+            "Gaziantep":  { imsak: "05:10", gunes: "06:34", ogle: "12:24", ikindi: "15:38", aksam: "18:04", yatsi: "19:22" },
+            "Diyarbakır": { imsak: "04:58", gunes: "06:24", ogle: "12:12", ikindi: "15:24", aksam: "17:50", yatsi: "19:10" },
+            "Trabzon":    { imsak: "05:04", gunes: "06:34", ogle: "12:18", ikindi: "15:22", aksam: "17:52", yatsi: "19:16" },
+            "Samsun":     { imsak: "05:14", gunes: "06:42", ogle: "12:28", ikindi: "15:32", aksam: "18:02", yatsi: "19:24" },
+            "Kayseri":    { imsak: "05:20", gunes: "06:46", ogle: "12:34", ikindi: "15:44", aksam: "18:10", yatsi: "19:30" },
+            "Erzurum":    { imsak: "04:48", gunes: "06:18", ogle: "12:04", ikindi: "15:10", aksam: "17:38", yatsi: "19:02" },
+            "Malatya":    { imsak: "05:08", gunes: "06:34", ogle: "12:22", ikindi: "15:32", aksam: "17:58", yatsi: "19:18" },
+            "Van":        { imsak: "04:38", gunes: "06:06", ogle: "11:52", ikindi: "14:58", aksam: "17:28", yatsi: "18:50" },
+            "Sivas":      { imsak: "05:12", gunes: "06:40", ogle: "12:26", ikindi: "15:32", aksam: "18:00", yatsi: "19:22" },
+            "Eskişehir":  { imsak: "05:36", gunes: "07:02", ogle: "12:50", ikindi: "15:58", aksam: "18:26", yatsi: "19:46" },
+            "Denizli":    { imsak: "05:44", gunes: "07:08", ogle: "12:58", ikindi: "16:10", aksam: "18:38", yatsi: "19:54" },
+            "Mersin":     { imsak: "05:26", gunes: "06:48", ogle: "12:40", ikindi: "15:54", aksam: "18:20", yatsi: "19:36" },
+            "Edirne":     { imsak: "05:52", gunes: "07:20", ogle: "13:04", ikindi: "16:06", aksam: "18:38", yatsi: "20:00" },
+        };
+
+        const timeLabels = {
+            imsak: "İmsak",
+            gunes: "Güneş",
+            ogle: "Öğle",
+            ikindi: "İkindi",
+            aksam: "Akşam (İftar)",
+            yatsi: "Yatsı"
+        };
+
+        const citySelect = document.getElementById("citySelect");
+        const countdownTime = document.getElementById("countdownTime");
+        const countdownLabel = document.getElementById("countdownLabel");
+        const statusBadge = document.getElementById("statusBadge");
+        const iftarInfo = document.getElementById("iftarInfo");
+        const timesGrid = document.getElementById("timesGrid");
+        const dateInfo = document.getElementById("dateInfo");
+
+        // Şehirleri doldur
+        Object.keys(prayerData).forEach(city => {
+            const opt = document.createElement("option");
+            opt.value = city;
+            opt.textContent = city;
+            citySelect.appendChild(opt);
+        });
+
+        // Kayıtlı şehir
+        const savedCity = localStorage.getItem("iftarCity") || "İstanbul";
+        citySelect.value = savedCity;
+
+        citySelect.addEventListener("change", () => {
+            localStorage.setItem("iftarCity", citySelect.value);
+            updateDisplay();
+        });
+
+        function parseTime(timeStr) {
+            const [h, m] = timeStr.split(":").map(Number);
+            const now = new Date();
+            return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+        }
+
+        function formatCountdown(ms) {
+            if (ms <= 0) return "00:00:00";
+            const totalSec = Math.floor(ms / 1000);
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+
+        function updateDisplay() {
+            const city = citySelect.value;
+            const data = prayerData[city];
+            if (!data) return;
+
+            const now = new Date();
+            const iftarTime = parseTime(data.aksam);
+            const imsakTime = parseTime(data.imsak);
+
+            // Tarih bilgisi
+            const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+            dateInfo.textContent = now.toLocaleDateString("tr-TR", options);
+
+            // Geri sayım
+            const diff = iftarTime - now;
+            if (diff > 0 && now >= imsakTime) {
+                // Oruç vakti, iftara geri sayım
+                countdownLabel.textContent = "İftara Kalan Süre";
+                countdownTime.textContent = formatCountdown(diff);
+                statusBadge.textContent = "Oruç vakti";
+                statusBadge.className = "status-badge waiting";
+                iftarInfo.innerHTML = `Bugün <strong>${city}</strong> iftar saati: <strong>${data.aksam}</strong>`;
+            } else if (now < imsakTime) {
+                // İmsak öncesi - sahur vakti
+                const sahurDiff = imsakTime - now;
+                countdownLabel.textContent = "İmsak'a Kalan Süre";
+                countdownTime.textContent = formatCountdown(sahurDiff);
+                statusBadge.textContent = "Sahur vakti";
+                statusBadge.className = "status-badge waiting";
+                iftarInfo.innerHTML = `<strong>${city}</strong> imsak saati: <strong>${data.imsak}</strong>`;
+            } else {
+                // İftar geçmiş
+                countdownLabel.textContent = "İftar Vakti Geçti";
+                countdownTime.textContent = "00:00:00";
+                statusBadge.textContent = "Hayırlı iftarlar!";
+                statusBadge.className = "status-badge iftar";
+                iftarInfo.innerHTML = `Yarınki iftar saati için takipte kalın.`;
+            }
+
+            // Vakit kartları
+            timesGrid.innerHTML = "";
+            const currentTimeStr = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+            const timeKeys = Object.keys(data);
+
+            // Şu anki aktif vakti bul
+            let activeKey = null;
+            for (let i = timeKeys.length - 1; i >= 0; i--) {
+                if (currentTimeStr >= data[timeKeys[i]]) {
+                    activeKey = timeKeys[i];
+                    break;
+                }
+            }
+
+            timeKeys.forEach(key => {
+                const card = document.createElement("div");
+                card.className = "time-card" + (key === activeKey ? " active" : "");
+                card.innerHTML = `
+                    <div class="label">${timeLabels[key]}</div>
+                    <div class="value">${data[key]}</div>
+                `;
+                timesGrid.appendChild(card);
+            });
+        }
+
+        updateDisplay();
+        setInterval(updateDisplay, 1000);
+    </script>
+</body>
+</html>
